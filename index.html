@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.25, maximum-scale=5, user-scalable=yes">
   <title>Tauchlog – Statistik</title>
   <style>
 :root {
@@ -17,6 +17,7 @@
   --border: #22465c;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   background: linear-gradient(180deg, #081621, var(--bg)); color: var(--text);
@@ -78,14 +79,73 @@ button.danger:hover { background: #4a2222; }
   min-height: 260px;
 }
 .chart-card canvas { width: 100% !important; height: 220px !important; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { padding: .55rem .5rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
 td button { padding: .25rem .5rem; font-size: .8rem; }
 td.row-actions { display: flex; gap: .35rem; }
 footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; font-size: .85rem; }
-@media (max-width: 600px) { h1 { font-size: 1.7rem; } .chart-card canvas { height: 200px !important; } }
+
+/* Smartphone: einspaltiges Formular, Karten für Statistik/Grafiken/Tabellen.
+   Die zweite Bedingung erfasst auch Smartphones im Querformat. */
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* Nur vertikal scrollen, kein seitliches Wischen. Zoom bleibt erlaubt. */
+  html, body { overflow-x: hidden; }
+  body { touch-action: pan-y pinch-zoom; }
+  main, .card, .table-wrap { max-width: 100%; }
+  header { padding: 1.1rem .8rem .8rem; }
+  h1 { font-size: 1.55rem; }
+  .subtitle { font-size: .85rem; }
+  main { padding: .7rem; gap: .7rem; }
+  .card { padding: .9rem; border-radius: 10px; }
+  h2 { font-size: 1.1rem; margin-bottom: .8rem; }
+  h3 { font-size: .85rem; }
+
+  .grid, .si-field .grid { grid-template-columns: 1fr; }
+  label { font-size: .85rem; overflow-wrap: anywhere; }
+  input, select, textarea {
+    min-height: 44px; font-size: 16px; padding: .55rem .65rem;
+  }
+  textarea { min-height: 80px; }
+  .actions { display: grid; grid-template-columns: 1fr; }
+  .actions.wrap { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .actions button, .actions .file-btn { width: 100%; }
+
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .stat { padding: .65rem; overflow-wrap: anywhere; }
+  .stat .value { font-size: 1.15rem; }
+  .stat .label { font-size: .72rem; }
+
+  .charts-grid { grid-template-columns: 1fr; gap: .7rem; }
+  .chart-card { min-height: 0; padding: .6rem; }
+  .chart-card h3 { margin-bottom: .4rem; }
+  .chart-card canvas { height: 200px !important; }
+
+  /* Tabellen werden zu lesbaren Karten mit Spaltenbezeichnungen. */
+  .table-wrap { overflow-x: hidden; overflow-y: visible; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tbody tr {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--card-alt); padding: .7rem; margin-bottom: .7rem;
+  }
+  td {
+    border-bottom: 1px solid rgba(34, 70, 92, .6);
+    padding: .35rem 0; white-space: normal; overflow-wrap: anywhere; text-align: right;
+    display: flex; align-items: baseline; justify-content: space-between; gap: .8rem;
+  }
+  td:last-child { border-bottom: none; }
+  td::before {
+    content: attr(data-label); color: var(--muted); font-size: .75rem;
+    text-align: left; flex: 0 0 45%;
+  }
+  td.row-actions { flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+  td.row-actions::before { flex-basis: 100%; text-align: left; }
+  td.row-actions button { padding: .4rem .7rem; font-size: .85rem; }
+  footer { padding: 1rem .8rem 1.5rem; }
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -2545,17 +2605,27 @@ function wasserTemp(d) {
   return d.temperatur ?? null;
 }
 
+// Tabellenzelle mit Spaltenbezeichnung für die Smartphone-Kartenansicht.
+function cell(value, label, cls = '') {
+  const c = cls ? ` class="${cls}"` : '';
+  return `<td${c} data-label="${esc(label)}">${value}</td>`;
+}
+
 function renderTable() {
   const tbody = document.querySelector('#dives-table tbody');
   const s = [...dives].sort((a,b)=>(b.datum+b.uhrzeit).localeCompare(a.datum+a.uhrzeit));
-  tbody.innerHTML = s.map(d => `<tr>
-    <td>${esc(d.datum)}</td><td>${esc(d.uhrzeit)}</td><td>${esc(d.ort)}</td><td>${esc(d.gewaessertyp || '')}</td>
-    <td>${d.dauer}</td><td>${d.tiefe}</td><td>${d.durchschnittstiefe ?? ''}</td>
-    <td>${d.flaschengroesse ?? ''}</td><td>${esc(gasLabel(d))}</td><td>${d.startdruck ?? ''}</td><td>${d.enddruck ?? ''}</td><td>${d.luftverbrauch ?? ''}</td><td>${d.bleigewicht ?? ''}</td>
-    <td>${d.temperatur_oberflaeche ?? d.temperatur ?? ''}</td><td>${d.temperatur_grund ?? ''}</td><td>${d.aussentemperatur ?? ''}</td>
-    <td>${d.sicht_oberflaeche ?? d.sicht ?? ''}</td><td>${d.sicht_grund ?? ''}</td>
-    <td class="row-actions"><button class="secondary" data-edit="${d.id}">Bearbeiten</button><button class="danger" data-id="${d.id}">Löschen</button></td>
-  </tr>`).join('');
+  tbody.innerHTML = s.map(d => {
+    const id = esc(d.id);
+    const actions = `<button class="secondary" data-edit="${id}">Bearbeiten</button><button class="danger" data-id="${id}">Löschen</button>`;
+    return `<tr>
+    ${cell(esc(d.datum), 'Datum')}${cell(esc(d.uhrzeit), 'Uhrzeit')}${cell(esc(d.ort), 'Gewässer / Ort')}${cell(esc(d.gewaessertyp || ''), 'Typ')}
+    ${cell(d.dauer, 'Dauer (min)')}${cell(d.tiefe, 'Max. Tiefe (m)')}${cell(d.durchschnittstiefe ?? '', 'Ø Tiefe (m)')}
+    ${cell(d.flaschengroesse ?? '', 'Flasche (L)')}${cell(esc(gasLabel(d)), 'Gas')}${cell(d.startdruck ?? '', 'Start (bar)')}${cell(d.enddruck ?? '', 'Ende (bar)')}${cell(d.luftverbrauch ?? '', 'Verbrauch (bar)')}${cell(d.bleigewicht ?? '', 'Blei (kg)')}
+    ${cell(d.temperatur_oberflaeche ?? d.temperatur ?? '', 'Wassertemp. OF (°C)')}${cell(d.temperatur_grund ?? '', 'Wassertemp. Grund (°C)')}${cell(d.aussentemperatur ?? '', 'Außentemp (°C)')}
+    ${cell(d.sicht_oberflaeche ?? d.sicht ?? '', 'Sicht OF (m)')}${cell(d.sicht_grund ?? '', 'Sicht Grund (m)')}
+    ${cell(actions, 'Aktionen', 'row-actions')}
+  </tr>`;
+  }).join('');
   tbody.querySelectorAll('button[data-id]').forEach(btn => {
     btn.addEventListener('click', () => deleteDive(btn.dataset.id));
   });
@@ -2676,8 +2746,9 @@ function renderDeep() {
     `<div class="stat"><div class="value">${esc(String(value))}</div><div class="label">${esc(label)}</div></div>`
   ).join('');
   tbody.innerHTML = deep.map(d => `<tr>
-    <td>${esc(d.datum)}</td><td>${esc(d.uhrzeit)}</td><td>${esc(d.ort)}</td><td>${esc(d.gewaessertyp || '')}</td>
-    <td>${d.dauer}</td><td>${d.tiefe}</td><td>${d.durchschnittstiefe ?? ''}</td><td>${d.luftverbrauch ?? ''}</td><td>${d.bleigewicht ?? ''}</td>
+    ${cell(esc(d.datum), 'Datum')}${cell(esc(d.uhrzeit), 'Uhrzeit')}${cell(esc(d.ort), 'Gewässer / Ort')}${cell(esc(d.gewaessertyp || ''), 'Typ')}
+    ${cell(d.dauer, 'Dauer (min)')}${cell(d.tiefe, 'Max. Tiefe (m)')}${cell(d.durchschnittstiefe ?? '', 'Ø Tiefe (m)')}
+    ${cell(d.luftverbrauch ?? '', 'Verbrauch (bar)')}${cell(d.bleigewicht ?? '', 'Blei (kg)')}
   </tr>`).join('');
 }
 
