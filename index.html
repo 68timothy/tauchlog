@@ -120,6 +120,10 @@ body.show-table .dive-cards-mobile { display: none; }
 }
 .dc-row span:first-child { color: var(--muted); flex: 0 0 45%; }
 .dc-row span:last-child { text-align: right; overflow-wrap: anywhere; }
+.dc-notes { padding: .55rem 0; border-bottom: 1px solid rgba(82, 104, 121, .25); display: flex; flex-direction: column; gap: .25rem; }
+.dc-notes small { font-size: .7rem; color: var(--muted); }
+.dc-notes span { font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+td.notes-cell { white-space: normal; min-width: 260px; max-width: 420px; overflow-wrap: anywhere; }
 .dive-card-body .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .dive-card-body .actions button { flex: 1 1 120px; }
 
@@ -389,7 +393,7 @@ details.drawer > summary:focus-visible { outline: 2px solid var(--accent); outli
             <thead>
               <tr>
                 <th>Datum</th><th>Uhrzeit</th><th>Gewässer / Ort</th><th>Typ</th><th>Dauer (min)</th>
-                <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Flasche (L)</th><th>Gas</th><th>Start (bar)</th><th>Ende (bar)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th><th>Wassertemp. OF (°C)</th><th>Wassertemp. Grund (°C)</th><th>Außentemp (°C)</th><th>Sicht OF (m)</th><th>Sicht Grund (m)</th><th>Aktionen</th>
+                <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Flasche (L)</th><th>Gas</th><th>Start (bar)</th><th>Ende (bar)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th><th>Wassertemp. OF (°C)</th><th>Wassertemp. Grund (°C)</th><th>Außentemp (°C)</th><th>Sicht OF (m)</th><th>Sicht Grund (m)</th><th>Notizen</th><th>Aktionen</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -2724,6 +2728,7 @@ function diveFields(d) {
     ['Außentemp (°C)', d.aussentemperatur ?? ''],
     ['Sicht OF (m)', d.sicht_oberflaeche ?? d.sicht ?? ''],
     ['Sicht Grund (m)', d.sicht_grund ?? ''],
+    ['Notizen', esc(d.notizen || '')],
   ];
 }
 
@@ -2743,7 +2748,7 @@ function renderTable() {
   tbody.innerHTML = s.map(d => {
     const id = esc(d.id);
     const actions = `<button class="secondary" data-edit="${id}">Bearbeiten</button><button class="danger" data-id="${id}">Löschen</button>`;
-    return `<tr>${diveFields(d).map(([label, value]) => cell(value, label)).join('')}${cell(actions, 'Aktionen', 'row-actions')}</tr>`;
+    return `<tr>${diveFields(d).map(([label, value]) => cell(value, label, label === 'Notizen' ? 'notes-cell' : '')).join('')}${cell(actions, 'Aktionen', 'row-actions')}</tr>`;
   }).join('');
   bindDiveButtons(tbody);
 
@@ -2758,11 +2763,13 @@ function renderTable() {
         ['Dauer', `${d.dauer} min`],
         ['Max. Tiefe', `${d.tiefe} m`],
       ];
-      const rest = diveFields(d).filter(([label]) => !['Datum', 'Gewässer / Ort', 'Dauer (min)', 'Max. Tiefe (m)'].includes(label));
+      const rest = diveFields(d).filter(([label]) => !['Datum', 'Gewässer / Ort', 'Dauer (min)', 'Max. Tiefe (m)', 'Notizen'].includes(label));
+      const notizen = d.notizen ? String(d.notizen) : '';
+      const notesHtml = notizen ? `<div class="dc-notes"><small>Notizen</small><span>${esc(notizen)}</span></div>` : '';
       const actions = `<button class="secondary" data-edit="${id}">Bearbeiten</button><button class="danger" data-id="${id}">Löschen</button>`;
       return `<details class="dive-card">
         <summary>${overview.map(([label, value]) => `<span class="dc-field"><small>${esc(label)}</small><span>${value}</span></span>`).join('')}</summary>
-        <div class="dive-card-body">${rest.map(([label, value]) => `<div class="dc-row"><span>${esc(label)}</span><span>${value}</span></div>`).join('')}<div class="actions">${actions}</div></div>
+        <div class="dive-card-body">${rest.map(([label, value]) => `<div class="dc-row"><span>${esc(label)}</span><span>${value}</span></div>`).join('')}${notesHtml}<div class="actions">${actions}</div></div>
       </details>`;
     }).join('');
     bindDiveButtons(mobile);
