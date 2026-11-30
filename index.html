@@ -6,25 +6,26 @@
   <title>Tauchlog – Statistik</title>
   <style>
 :root {
-  --bg: #0b1d2a;
-  --card: #12283a;
-  --card-alt: #163247;
-  --text: #e6f1f7;
-  --muted: #9fb7c7;
-  --accent: #2dd4bf;
-  --accent-2: #38bdf8;
-  --danger: #f87171;
-  --border: #22465c;
+  color-scheme: light;
+  --bg: #f4f8fb;
+  --card: #ffffff;
+  --card-alt: #f1f6fa;
+  --text: #0f172a;
+  --muted: #526879;
+  --accent: #0f766e;
+  --accent-2: #0284c7;
+  --danger: #dc2626;
+  --border: #cbd9e2;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  background: linear-gradient(180deg, #081621, var(--bg)); color: var(--text);
+  background: linear-gradient(180deg, #ffffff, var(--bg)); color: var(--text);
 }
 header {
   padding: 2rem 1rem 1rem; text-align: center;
-  background: radial-gradient(ellipse at top, #133a52, transparent 70%);
+  background: radial-gradient(ellipse at top, #e8f4f8, transparent 70%);
 }
 h1 { margin: 0; font-size: 2.2rem; letter-spacing: 0.5px; }
 .subtitle { margin: .4rem 0 0; color: var(--muted); }
@@ -33,7 +34,7 @@ main { margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
   background: var(--card); border: 1px solid var(--border); border-radius: 12px;
   padding: 1.2rem 1.2rem 1.4rem;
 }
-h2 { margin: 0 0 1rem; font-size: 1.25rem; color: #fff; }
+h2 { margin: 0 0 1rem; font-size: 1.25rem; color: #0f172a; }
 h3 { margin: 0 0 .5rem; font-size: .95rem; color: var(--muted); font-weight: 600; }
 .grid {
   display: grid; gap: .8rem;
@@ -44,7 +45,7 @@ label.full { margin-top: .8rem; }
 .si-field { padding: .6rem .8rem; border: 1px dashed var(--border); border-radius: 8px; }
 .si-field .grid { gap: .6rem; grid-template-columns: repeat(2, minmax(90px, 1fr)); }
 input, textarea, select {
-  background: #0d2233; color: var(--text); border: 1px solid var(--border);
+  background: #ffffff; color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: .55rem .7rem; font: inherit;
 }
 input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
@@ -54,12 +55,12 @@ button, .file-btn {
   border: none; border-radius: 8px; padding: .55rem .9rem; font: inherit; cursor: pointer;
   font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
 }
-button.primary { background: var(--accent); color: #042f2e; }
+button.primary { background: var(--accent); color: #ffffff; }
 button.primary:hover { filter: brightness(1.05); }
-button.secondary, .file-btn { background: #1b3a50; color: var(--text); border: 1px solid var(--border); }
-button.secondary:hover, .file-btn:hover { background: #22465c; }
-button.danger { background: #3a1b1b; color: #fecaca; border: 1px solid #7f1d1d; }
-button.danger:hover { background: #4a2222; }
+button.secondary, .file-btn { background: #eef4f8; color: var(--text); border: 1px solid var(--border); }
+button.secondary:hover, .file-btn:hover { background: #e2edf4; }
+button.danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+button.danger:hover { background: #fecaca; }
 .hint { color: var(--muted); font-size: .9rem; margin: .6rem 0 0; }
 .summary-grid {
   display: grid; gap: .8rem;
@@ -68,7 +69,7 @@ button.danger:hover { background: #4a2222; }
 .stat {
   background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: .8rem;
 }
-.stat .value { font-size: 1.4rem; font-weight: 700; color: #fff; }
+.stat .value { font-size: 1.4rem; font-weight: 700; color: #0f172a; }
 .stat .label { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
 .charts-grid {
   display: grid; gap: 1rem;
@@ -131,7 +132,7 @@ footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; fon
     background: var(--card-alt); padding: .7rem; margin-bottom: .7rem;
   }
   td {
-    border-bottom: 1px solid rgba(34, 70, 92, .6);
+    border-bottom: 1px solid rgba(82, 104, 121, .25);
     padding: .35rem 0; white-space: normal; overflow-wrap: anywhere; text-align: right;
     display: flex; align-items: baseline; justify-content: space-between; gap: .8rem;
   }
@@ -2648,7 +2649,7 @@ function renderCharts() {
   // per Gewässer (Tauchplätze auf ihr Gewässer hochgerollt, nur ab 2 Tauchgängen)
   const gewEntries = countBy(dives, d=>gewaesserOf(d.ort)).filter(e => e[1] >= 2)
     .sort((a,b)=> b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
-  makeChart('chart-gewaesser', 'bar', gewEntries, {label: 'Tauchgänge', color: '#0ea5e9', valueLabels: true});
+  makeChart('chart-gewaesser', 'bar', gewEntries, {label: 'Tauchgänge', color: '#0284c7', valueLabels: true});
 
   // Top 5 Gewässer, gestapelt nach Jahren
   const gewByCount = countBy(dives, d=>gewaesserOf(d.ort)).sort((a,b)=> b[1]-a[1] || String(a[0]).localeCompare(String(b[0])));
@@ -2663,31 +2664,31 @@ function renderCharts() {
   makeStackedChart('chart-top5-jahr', top5, top5Datasets);
 
   // per type
-  makeChart('chart-typ', 'bar', countBy(dives, d=>d.gewaessertyp || 'Unbekannt'), {label: 'Tauchgänge', color: '#818cf8'});
+  makeChart('chart-typ', 'bar', countBy(dives, d=>d.gewaessertyp || 'Unbekannt'), {label: 'Tauchgänge', color: '#4f46e5'});
 
   // depth classes: <10 m / 10–30 m / >30 m
   const under10 = dives.filter(d=>d.tiefe < 10).length;
   const deepCount = dives.filter(d=>d.tiefe > 30).length;
   const mid = dives.length - under10 - deepCount;
-  makeChart('chart-tiefenklasse', 'bar', [['< 10 m', under10], ['10–30 m', mid], ['> 30 m', deepCount]], {label: 'Tauchgänge', color: '#f87171'});
+  makeChart('chart-tiefenklasse', 'bar', [['< 10 m', under10], ['10–30 m', mid], ['> 30 m', deepCount]], {label: 'Tauchgänge', color: '#dc2626'});
 
   // per month (YYYY-MM)
-  makeChart('chart-monat', 'bar', countBy(s, d=>d.datum.slice(0,7)), {label: 'Tauchgänge', color: '#38bdf8'});
+  makeChart('chart-monat', 'bar', countBy(s, d=>d.datum.slice(0,7)), {label: 'Tauchgänge', color: '#0284c7'});
 
   // per year
-  makeChart('chart-jahr', 'bar', countBy(s, d=>d.datum.slice(0,4)), {label: 'Tauchgänge', color: '#a78bfa'});
+  makeChart('chart-jahr', 'bar', countBy(s, d=>d.datum.slice(0,4)), {label: 'Tauchgänge', color: '#7c3aed'});
 
   // depth over time
   const tiefeDatasets = [
-    {label: 'Max. Tiefe (m)', data: s.map(d=>d.tiefe), color: '#f87171'},
+    {label: 'Max. Tiefe (m)', data: s.map(d=>d.tiefe), color: '#dc2626'},
   ];
   if (dives.some(d=>d.durchschnittstiefe != null)) {
-    tiefeDatasets.push({label: 'Ø Tiefe (m)', data: s.map(d=>d.durchschnittstiefe), color: '#fbbf24'});
+    tiefeDatasets.push({label: 'Ø Tiefe (m)', data: s.map(d=>d.durchschnittstiefe), color: '#b45309'});
   }
   makeLineMulti('chart-tiefe-verlauf', s.map(d=>d.datum), tiefeDatasets);
 
   // duration over time
-  makeChart('chart-dauer-verlauf', 'line', toKV(s.map(d=>d.datum), s.map(d=>d.dauer)), {label: 'Dauer (min)', color: '#34d399', fill:true});
+  makeChart('chart-dauer-verlauf', 'line', toKV(s.map(d=>d.datum), s.map(d=>d.dauer)), {label: 'Dauer (min)', color: '#047857', fill:true});
 
   // time of day buckets
   const buckets = {'00-06':0,'06-09':0,'09-12':0,'12-15':0,'15-18':0,'18-24':0};
@@ -2699,28 +2700,28 @@ function renderCharts() {
     const k = h<6?'00-06':h<9?'06-09':h<12?'09-12':h<15?'12-15':h<18?'15-18':'18-24';
     buckets[k]++;
   });
-  makeChart('chart-uhrzeit', 'bar', Object.entries(buckets), {label: 'Tauchgänge', color: '#f472b6'});
+  makeChart('chart-uhrzeit', 'bar', Object.entries(buckets), {label: 'Tauchgänge', color: '#be185d'});
 
   // depth distribution
-  makeChart('chart-tiefe-verteilung', 'bar', histogram(dives.map(d=>d.tiefe), [0,10,18,30,40,60,100], 'm'), {label: 'Tauchgänge', color: '#fb923c'});
+  makeChart('chart-tiefe-verteilung', 'bar', histogram(dives.map(d=>d.tiefe), [0,10,18,30,40,60,100], 'm'), {label: 'Tauchgänge', color: '#c2410c'});
 
   // duration distribution
-  makeChart('chart-dauer-verteilung', 'bar', histogram(dives.map(d=>d.dauer), [0,30,45,60,75,90,120], 'min'), {label: 'Tauchgänge', color: '#60a5fa'});
+  makeChart('chart-dauer-verteilung', 'bar', histogram(dives.map(d=>d.dauer), [0,30,45,60,75,90,120], 'min'), {label: 'Tauchgänge', color: '#1d4ed8'});
 
   // cumulative dives & time
   let cum=0, cumMin=0;
   const labels=s.map(d=>d.datum), cumD=[], cumT=[];
   s.forEach(d=>{cum++; cumMin+=d.dauer; cumD.push(cum); cumT.push(Math.round(cumMin/60*10)/10);});
   makeLineMulti('chart-kumuliert', labels, [
-    {label: 'Tauchgänge (kumuliert)', data: cumD, color: '#2dd4bf', yAxisID:'y'},
-    {label: 'Tauchzeit Stunden (kumuliert)', data: cumT, color: '#38bdf8', yAxisID:'y1'},
+    {label: 'Tauchgänge (kumuliert)', data: cumD, color: '#0f766e', yAxisID:'y'},
+    {label: 'Tauchzeit Stunden (kumuliert)', data: cumT, color: '#0284c7', yAxisID:'y1'},
   ], {dual:true});
 
   // avg water temperature per location
   const tempByOrt = {};
   dives.forEach(d => { const t = wasserTemp(d); if(t!=null){ (tempByOrt[d.ort]=tempByOrt[d.ort]||[]).push(t); } });
   const tempEntries = Object.entries(tempByOrt).map(([k,v])=>[k, avg(v)]);
-  makeChart('chart-temp-ort', 'bar', tempEntries, {label: 'Ø Wassertemperatur (°C)', color: '#22d3ee'});
+  makeChart('chart-temp-ort', 'bar', tempEntries, {label: 'Ø Wassertemperatur (°C)', color: '#0e7490'});
 }
 
 function renderDeep() {
@@ -2779,7 +2780,7 @@ function fmtSI(h){
 function esc(s){ return s.replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
 function palette(n, base){
-  const cols=['#2dd4bf','#38bdf8','#a78bfa','#f87171','#fbbf24','#34d399','#f472b6','#fb923c','#60a5fa','#22d3ee'];
+  const cols=['#0f766e','#0284c7','#7c3aed','#dc2626','#b45309','#047857','#be185d','#c2410c','#1d4ed8','#0e7490'];
   return Array.from({length:n},(_,i)=> base || cols[i%cols.length]);
 }
 
@@ -2797,7 +2798,7 @@ const valueLabelPlugin = {
         const v = ds.data[i];
         if (v == null || v === 0) return;
         ctx.save();
-        ctx.fillStyle = '#e6f1f7';
+        ctx.fillStyle = '#0f172a';
         ctx.font = '600 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
         if (chart.options.indexAxis === 'y') {
           ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -2822,7 +2823,7 @@ function makeChart(id, type, entries, opts={}) {
   ctx.parentElement.style.display='';
   const config = {
     type,
-    data: { labels, datasets: [{ label: opts.label||'', data, backgroundColor: opts.color||'#2dd4bf', borderColor: opts.color||'#2dd4bf', fill: !!opts.fill, tension: 0.25 }] },
+    data: { labels, datasets: [{ label: opts.label||'', data, backgroundColor: opts.color||'#0f766e', borderColor: opts.color||'#0f766e', fill: !!opts.fill, tension: 0.25 }] },
     options: chartOptions()
   };
   if (opts.horizontal) { config.options.indexAxis = 'y'; config.options.scales.x.beginAtZero = true; }
@@ -2863,13 +2864,13 @@ function makeLineMulti(id, labels, datasets, opts={}) {
 function chartOptions(dual){
   const o = {
     responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{ labels:{ color:'#9fb7c7' } } },
+    plugins:{ legend:{ labels:{ color:'#475569' } } },
     scales:{
-      x:{ ticks:{ color:'#9fb7c7', maxRotation:45, minRotation:0 }, grid:{ color:'#22465c' } },
-      y:{ ticks:{ color:'#9fb7c7' }, grid:{ color:'#22465c' }, beginAtZero:true }
+      x:{ ticks:{ color:'#475569', maxRotation:45, minRotation:0 }, grid:{ color:'#d8e4ec' } },
+      y:{ ticks:{ color:'#475569' }, grid:{ color:'#d8e4ec' }, beginAtZero:true }
     }
   };
-  if(dual){ o.scales.y1={ position:'right', ticks:{ color:'#9fb7c7' }, grid:{ drawOnChartArea:false }, beginAtZero:true }; }
+  if(dual){ o.scales.y1={ position:'right', ticks:{ color:'#475569' }, grid:{ drawOnChartArea:false }, beginAtZero:true }; }
   return o;
 }
 
