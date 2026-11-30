@@ -88,6 +88,36 @@ td button { padding: .25rem .5rem; font-size: .8rem; }
 td.row-actions { display: flex; gap: .35rem; }
 footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; font-size: .85rem; }
 
+/* Kompakte Tauchgang-Karten nur für Smartphones (standardmäßig ausgeblendet) */
+.dive-cards-mobile { display: none; }
+.dive-card {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card-alt);
+  padding: .7rem .8rem; margin-bottom: .6rem;
+}
+.dive-card > summary {
+  cursor: pointer; list-style: none; position: relative; padding-right: 1.4rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .6rem;
+}
+.dive-card > summary::-webkit-details-marker { display: none; }
+.dive-card > summary::after {
+  content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  font-size: 1.2rem; line-height: 1; color: var(--accent);
+}
+.dive-card[open] > summary::after { content: '−'; }
+.dive-card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.dc-field { min-width: 0; display: flex; align-items: baseline; gap: .35rem; overflow-wrap: anywhere; }
+.dc-field small { font-size: .7rem; color: var(--muted); flex: 0 0 auto; }
+.dc-field span { font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
+.dive-card-body { border-top: 1px solid var(--border); margin-top: .6rem; padding-top: .5rem; }
+.dc-row {
+  display: flex; justify-content: space-between; gap: .8rem; padding: .3rem 0;
+  border-bottom: 1px solid rgba(82, 104, 121, .25); font-size: .82rem;
+}
+.dc-row span:first-child { color: var(--muted); flex: 0 0 45%; }
+.dc-row span:last-child { text-align: right; overflow-wrap: anywhere; }
+.dive-card-body .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dive-card-body .actions button { flex: 1 1 120px; }
+
 /* Aufklappbare Reiter (Schubladen) */
 .drawer-controls { display: flex; gap: .6rem; flex-wrap: wrap; }
 details.drawer > summary {
@@ -155,6 +185,11 @@ details.drawer > summary:focus-visible { outline: 2px solid var(--accent); outli
   .chart-card { min-height: 0; padding: .6rem; }
   .chart-card h3 { margin-bottom: .4rem; }
   .chart-card canvas { height: 200px !important; }
+
+  /* „Alle Tauchgänge“: kompakte Karten mit aufklappbaren Details statt langer Tabelle. */
+  #table-section .table-wrap { display: none; }
+  .dive-cards-mobile { display: block; }
+  .dive-card > summary { min-height: 44px; }
 
   /* Tabellen werden zu lesbaren Karten mit Spaltenbezeichnungen. */
   .table-wrap { overflow-x: hidden; overflow-y: visible; }
@@ -356,6 +391,7 @@ details.drawer > summary:focus-visible { outline: 2px solid var(--accent); outli
             <tbody></tbody>
           </table>
         </div>
+        <div id="dives-mobile" class="dive-cards-mobile"></div>
       </div>
     </details>
 
@@ -2663,27 +2699,70 @@ function cell(value, label, cls = '') {
   return `<td${c} data-label="${esc(label)}">${value}</td>`;
 }
 
+// Alle Werte eines Tauchgangs – gemeinsame Quelle für Tabelle und Smartphone-Karten.
+function diveFields(d) {
+  return [
+    ['Datum', esc(d.datum)],
+    ['Uhrzeit', esc(d.uhrzeit)],
+    ['Gewässer / Ort', esc(d.ort)],
+    ['Typ', esc(d.gewaessertyp || '')],
+    ['Dauer (min)', d.dauer],
+    ['Max. Tiefe (m)', d.tiefe],
+    ['Ø Tiefe (m)', d.durchschnittstiefe ?? ''],
+    ['Flasche (L)', d.flaschengroesse ?? ''],
+    ['Gas', esc(gasLabel(d))],
+    ['Start (bar)', d.startdruck ?? ''],
+    ['Ende (bar)', d.enddruck ?? ''],
+    ['Verbrauch (bar)', d.luftverbrauch ?? ''],
+    ['Blei (kg)', d.bleigewicht ?? ''],
+    ['Wassertemp. OF (°C)', d.temperatur_oberflaeche ?? d.temperatur ?? ''],
+    ['Wassertemp. Grund (°C)', d.temperatur_grund ?? ''],
+    ['Außentemp (°C)', d.aussentemperatur ?? ''],
+    ['Sicht OF (m)', d.sicht_oberflaeche ?? d.sicht ?? ''],
+    ['Sicht Grund (m)', d.sicht_grund ?? ''],
+  ];
+}
+
+function bindDiveButtons(root) {
+  root.querySelectorAll('button[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => deleteDive(btn.dataset.id));
+  });
+  root.querySelectorAll('button[data-edit]').forEach(btn => {
+    btn.addEventListener('click', () => startEdit(btn.dataset.edit));
+  });
+}
+
 function renderTable() {
   const tbody = document.querySelector('#dives-table tbody');
+  const mobile = document.getElementById('dives-mobile');
   const s = [...dives].sort((a,b)=>(b.datum+b.uhrzeit).localeCompare(a.datum+a.uhrzeit));
   tbody.innerHTML = s.map(d => {
     const id = esc(d.id);
     const actions = `<button class="secondary" data-edit="${id}">Bearbeiten</button><button class="danger" data-id="${id}">Löschen</button>`;
-    return `<tr>
-    ${cell(esc(d.datum), 'Datum')}${cell(esc(d.uhrzeit), 'Uhrzeit')}${cell(esc(d.ort), 'Gewässer / Ort')}${cell(esc(d.gewaessertyp || ''), 'Typ')}
-    ${cell(d.dauer, 'Dauer (min)')}${cell(d.tiefe, 'Max. Tiefe (m)')}${cell(d.durchschnittstiefe ?? '', 'Ø Tiefe (m)')}
-    ${cell(d.flaschengroesse ?? '', 'Flasche (L)')}${cell(esc(gasLabel(d)), 'Gas')}${cell(d.startdruck ?? '', 'Start (bar)')}${cell(d.enddruck ?? '', 'Ende (bar)')}${cell(d.luftverbrauch ?? '', 'Verbrauch (bar)')}${cell(d.bleigewicht ?? '', 'Blei (kg)')}
-    ${cell(d.temperatur_oberflaeche ?? d.temperatur ?? '', 'Wassertemp. OF (°C)')}${cell(d.temperatur_grund ?? '', 'Wassertemp. Grund (°C)')}${cell(d.aussentemperatur ?? '', 'Außentemp (°C)')}
-    ${cell(d.sicht_oberflaeche ?? d.sicht ?? '', 'Sicht OF (m)')}${cell(d.sicht_grund ?? '', 'Sicht Grund (m)')}
-    ${cell(actions, 'Aktionen', 'row-actions')}
-  </tr>`;
+    return `<tr>${diveFields(d).map(([label, value]) => cell(value, label)).join('')}${cell(actions, 'Aktionen', 'row-actions')}</tr>`;
   }).join('');
-  tbody.querySelectorAll('button[data-id]').forEach(btn => {
-    btn.addEventListener('click', () => deleteDive(btn.dataset.id));
-  });
-  tbody.querySelectorAll('button[data-edit]').forEach(btn => {
-    btn.addEventListener('click', () => startEdit(btn.dataset.edit));
-  });
+  bindDiveButtons(tbody);
+
+  // Smartphone: nur Datum, Ort, Dauer und Maximaltiefe als Übersicht;
+  // alle weiteren Werte erscheinen erst nach Klick auf den Tauchgang.
+  if (mobile) {
+    mobile.innerHTML = s.map(d => {
+      const id = esc(d.id);
+      const overview = [
+        ['Datum', esc(d.datum)],
+        ['Ort', esc(d.ort)],
+        ['Dauer', `${d.dauer} min`],
+        ['Max. Tiefe', `${d.tiefe} m`],
+      ];
+      const rest = diveFields(d).filter(([label]) => !['Datum', 'Gewässer / Ort', 'Dauer (min)', 'Max. Tiefe (m)'].includes(label));
+      const actions = `<button class="secondary" data-edit="${id}">Bearbeiten</button><button class="danger" data-id="${id}">Löschen</button>`;
+      return `<details class="dive-card">
+        <summary>${overview.map(([label, value]) => `<span class="dc-field"><small>${esc(label)}</small><span>${value}</span></span>`).join('')}</summary>
+        <div class="dive-card-body">${rest.map(([label, value]) => `<div class="dc-row"><span>${esc(label)}</span><span>${value}</span></div>`).join('')}<div class="actions">${actions}</div></div>
+      </details>`;
+    }).join('');
+    bindDiveButtons(mobile);
+  }
 }
 
 function renderCharts() {
