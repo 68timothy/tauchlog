@@ -325,19 +325,19 @@ details.drawer > summary:focus-visible { outline: 2px solid var(--accent); outli
       <div class="drawer-body">
         <div id="no-data" class="hint">Noch keine Tauchgänge erfasst. Trage oben deinen ersten Tauchgang ein.</div>
         <div class="charts-grid" id="charts-grid">
-          <details class="chart-card"><summary>Tauchgänge pro Gewässer (ab 2 Tauchgängen)</summary><canvas id="chart-gewaesser"></canvas></details>
-          <details class="chart-card"><summary>Top 5 Gewässer – Tauchgänge pro Jahr</summary><canvas id="chart-top5-jahr"></canvas></details>
-          <details class="chart-card"><summary>Tauchgänge pro Gewässertyp</summary><canvas id="chart-typ"></canvas></details>
-          <details class="chart-card"><summary>Tiefe: &lt; 10 m / 10–30 m / &gt; 30 m</summary><canvas id="chart-tiefenklasse"></canvas></details>
-          <details class="chart-card"><summary>Tauchgänge pro Monat</summary><canvas id="chart-monat"></canvas></details>
-          <details class="chart-card"><summary>Tauchgänge pro Jahr</summary><canvas id="chart-jahr"></canvas></details>
-          <details class="chart-card"><summary>Tiefe im Verlauf (max. &amp; Ø)</summary><canvas id="chart-tiefe-verlauf"></canvas></details>
-          <details class="chart-card"><summary>Dauer im Verlauf (Minuten)</summary><canvas id="chart-dauer-verlauf"></canvas></details>
-          <details class="chart-card"><summary>Tauchgänge nach Uhrzeit (nur mit Startzeit)</summary><canvas id="chart-uhrzeit"></canvas></details>
-          <details class="chart-card"><summary>Verteilung maximale Tiefe</summary><canvas id="chart-tiefe-verteilung"></canvas></details>
-          <details class="chart-card"><summary>Verteilung Dauer</summary><canvas id="chart-dauer-verteilung"></canvas></details>
-          <details class="chart-card"><summary>Kumulierte Tauchgänge &amp; Zeit</summary><canvas id="chart-kumuliert"></canvas></details>
-          <details class="chart-card"><summary>Ø Wassertemperatur pro Ort</summary><canvas id="chart-temp-ort"></canvas></details>
+          <details class="chart-card" open><summary>Tauchgänge pro Gewässer (ab 2 Tauchgängen)</summary><canvas id="chart-gewaesser"></canvas></details>
+          <details class="chart-card" open><summary>Top 5 Gewässer – Tauchgänge pro Jahr</summary><canvas id="chart-top5-jahr"></canvas></details>
+          <details class="chart-card" open><summary>Tauchgänge pro Gewässertyp</summary><canvas id="chart-typ"></canvas></details>
+          <details class="chart-card" open><summary>Tiefe: &lt; 10 m / 10–30 m / &gt; 30 m</summary><canvas id="chart-tiefenklasse"></canvas></details>
+          <details class="chart-card" open><summary>Tauchgänge pro Monat</summary><canvas id="chart-monat"></canvas></details>
+          <details class="chart-card" open><summary>Tauchgänge pro Jahr</summary><canvas id="chart-jahr"></canvas></details>
+          <details class="chart-card" open><summary>Tiefe im Verlauf (max. &amp; Ø)</summary><canvas id="chart-tiefe-verlauf"></canvas></details>
+          <details class="chart-card" open><summary>Dauer im Verlauf (Minuten)</summary><canvas id="chart-dauer-verlauf"></canvas></details>
+          <details class="chart-card" open><summary>Tauchgänge nach Uhrzeit (nur mit Startzeit)</summary><canvas id="chart-uhrzeit"></canvas></details>
+          <details class="chart-card" open><summary>Verteilung maximale Tiefe</summary><canvas id="chart-tiefe-verteilung"></canvas></details>
+          <details class="chart-card" open><summary>Verteilung Dauer</summary><canvas id="chart-dauer-verteilung"></canvas></details>
+          <details class="chart-card" open><summary>Kumulierte Tauchgänge &amp; Zeit</summary><canvas id="chart-kumuliert"></canvas></details>
+          <details class="chart-card" open><summary>Ø Wassertemperatur pro Ort</summary><canvas id="chart-temp-ort"></canvas></details>
         </div>
       </div>
     </details>
@@ -3000,14 +3000,21 @@ document.getElementById('clear-all').addEventListener('click', () => {
   render();
 });
 
-// Aufklappbare Reiter ("Schubladen") inklusive verschachtelter Grafiken
+// Aufklappbare Reiter ("Schubladen"); die Grafiken öffnen sich immer mit dem Reiter
 const allDrawers = [...document.querySelectorAll('details')];
+const chartsSection = document.getElementById('charts-section');
+function openChartDrawers() {
+  chartsSection?.querySelectorAll('details.chart-card').forEach(d => { d.open = true; });
+}
 document.getElementById('open-all')?.addEventListener('click', () => allDrawers.forEach(d => { d.open = true; }));
 document.getElementById('close-all')?.addEventListener('click', () => allDrawers.forEach(d => { d.open = false; }));
+chartsSection?.querySelector('summary')?.addEventListener('click', openChartDrawers);
+chartsSection?.addEventListener('toggle', () => { if (chartsSection.open) openChartDrawers(); });
 allDrawers.forEach(d => d.addEventListener('toggle', () => {
   if (!d.open) return;
   d.querySelectorAll('canvas').forEach(c => { try { Chart.getChart(c)?.resize(); } catch {} });
 }));
+openChartDrawers();
 
 render();
 
