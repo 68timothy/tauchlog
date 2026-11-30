@@ -2625,7 +2625,6 @@ function renderSummary() {
   const s = sortedDives();
   const total = dives.length;
   const totalMin = sum(dives, 'dauer');
-  const maxTiefe = Math.max(...dives.map(d => d.tiefe));
   const avgTiefe = avg(dives.map(d => d.tiefe));
   const avgDauer = avg(dives.map(d => d.dauer));
   const orte = new Set(dives.map(d => d.ort)).size;
@@ -2642,17 +2641,16 @@ function renderSummary() {
   const cards = [
     ['Tauchgänge gesamt', total],
     ['Gesamtzeit', fmtDuration(totalMin)],
+    ['Tiefster Tauchgang', deepestDive.tiefe.toFixed(1) + ' m (' + deepestDive.ort + ')'],
+    ['Längster Tauchgang', laengster + ' min'],
     ['Verschiedene Gewässer', orte],
     ['Tauchgänge in Seen', seeDives.length],
     ['Wiederholungstauchgänge (≤ 12 h)', wiederholungen.length],
     ['Tauchgänge < 10 m', shallow.length],
     ['Tauchgänge > 30 m', deep.length],
     ['Tauchgänge ≤ 30 m', total - deep.length],
-    ['Max. Tiefe', maxTiefe.toFixed(1) + ' m'],
     ['Ø max. Tiefe', avgTiefe.toFixed(1) + ' m'],
     ['Ø Dauer', avgDauer.toFixed(0) + ' min'],
-    ['Längster Tauchgang', laengster + ' min'],
-    ['Tiefster Tauchgang', deepestDive.tiefe.toFixed(1) + ' m (' + deepestDive.ort + ')'],
     ['Zeitraum', first + ' bis ' + last],
   ];
   if (deep.length) {
