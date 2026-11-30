@@ -88,6 +88,35 @@ td button { padding: .25rem .5rem; font-size: .8rem; }
 td.row-actions { display: flex; gap: .35rem; }
 footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; font-size: .85rem; }
 
+/* Aufklappbare Reiter (Schubladen) */
+.drawer-controls { display: flex; gap: .6rem; flex-wrap: wrap; }
+details.drawer > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center;
+  justify-content: space-between; gap: 1rem; min-height: 2rem;
+  font-size: 1.25rem; font-weight: 600; color: #0f172a;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after {
+  content: '+'; flex: 0 0 auto; font-size: 1.3rem; line-height: 1;
+  color: var(--accent); transition: transform .15s ease;
+}
+details.drawer[open] > summary::after { content: '−'; }
+details.drawer > summary:hover, details.drawer > summary:focus-visible { color: var(--accent); }
+details.drawer > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.drawer-body { padding-top: 1rem; }
+
+/* Verschachtelte Schubladen für die einzelnen Grafiken */
+.chart-card > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center;
+  justify-content: space-between; gap: .6rem; min-height: 1.4rem;
+  font-size: .95rem; font-weight: 600; color: var(--muted);
+}
+.chart-card > summary::-webkit-details-marker { display: none; }
+.chart-card > summary::after { content: '+'; flex: 0 0 auto; font-size: 1.15rem; color: var(--accent); }
+.chart-card[open] > summary::after { content: '−'; }
+.chart-card > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.chart-card canvas { margin-top: .6rem; }
+
 /* Smartphone: einspaltiges Formular, Karten für Statistik/Grafiken/Tabellen.
    Die zweite Bedingung erfasst auch Smartphones im Querformat. */
 @media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
@@ -102,6 +131,10 @@ footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; fon
   .card { padding: .9rem; border-radius: 10px; }
   h2 { font-size: 1.1rem; margin-bottom: .8rem; }
   h3 { font-size: .85rem; }
+  .drawer-controls { display: grid; grid-template-columns: 1fr; }
+  .drawer-controls button { width: 100%; min-height: 44px; }
+  details.drawer > summary, .chart-card > summary { min-height: 44px; font-size: 1.05rem; }
+  .drawer-body { padding-top: .8rem; }
 
   .grid, .si-field .grid { grid-template-columns: 1fr; }
   label { font-size: .85rem; overflow-wrap: anywhere; }
@@ -157,175 +190,192 @@ footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2rem; fon
   </header>
 
   <main>
-    <section class="card" id="entry-section">
-      <h2 id="form-title">Neuen Tauchgang eintragen</h2>
-      <form id="dive-form">
-        <div class="grid">
-          <label>Gewässer / Ort *
-            <input type="text" id="ort" required placeholder="z. B. Bodensee, Rotes Meer">
-          </label>
-          <label>Gewässertyp *
-            <select id="gewaessertyp" required>
-              <option value="">Bitte wählen</option>
-              <option value="See">See</option>
-              <option value="Meer">Meer</option>
-              <option value="Fluss">Fluss</option>
-              <option value="Steinbruch">Steinbruch</option>
-              <option value="Sonstiges">Sonstiges</option>
-            </select>
-          </label>
-          <label>Datum *
-            <input type="date" id="datum" required>
-          </label>
-          <label>Uhrzeit (Beginn) *
-            <input type="time" id="uhrzeit" required>
-          </label>
-          <div id="si-field" class="si-field" style="display:none;" title="Zeit an der Oberfläche zwischen zwei Tauchgängen innerhalb von 12 Stunden">
-            <h3>Surface-Intervall</h3>
-            <div class="grid">
-              <label>Stunden
-                <input type="number" id="si_stunden" min="0" max="12" step="1" placeholder="z. B. 1">
-              </label>
-              <label>Minuten
-                <input type="number" id="si_minuten" min="0" max="59" step="1" placeholder="z. B. 15">
-              </label>
+    <div class="drawer-controls" aria-label="Reiter steuern">
+      <button type="button" class="secondary" id="open-all">Alle Reiter öffnen</button>
+      <button type="button" class="secondary" id="close-all">Alle Reiter schließen</button>
+    </div>
+
+    <details class="card drawer" id="entry-section">
+      <summary><span id="form-title" class="drawer-title">Neuen Tauchgang eintragen</span></summary>
+      <div class="drawer-body">
+        <form id="dive-form">
+          <div class="grid">
+            <label>Gewässer / Ort *
+              <input type="text" id="ort" required placeholder="z. B. Bodensee, Rotes Meer">
+            </label>
+            <label>Gewässertyp *
+              <select id="gewaessertyp" required>
+                <option value="">Bitte wählen</option>
+                <option value="See">See</option>
+                <option value="Meer">Meer</option>
+                <option value="Fluss">Fluss</option>
+                <option value="Steinbruch">Steinbruch</option>
+                <option value="Sonstiges">Sonstiges</option>
+              </select>
+            </label>
+            <label>Datum *
+              <input type="date" id="datum" required>
+            </label>
+            <label>Uhrzeit (Beginn) *
+              <input type="time" id="uhrzeit" required>
+            </label>
+            <div id="si-field" class="si-field" style="display:none;" title="Zeit an der Oberfläche zwischen zwei Tauchgängen innerhalb von 12 Stunden">
+              <h3>Surface-Intervall</h3>
+              <div class="grid">
+                <label>Stunden
+                  <input type="number" id="si_stunden" min="0" max="12" step="1" placeholder="z. B. 1">
+                </label>
+                <label>Minuten
+                  <input type="number" id="si_minuten" min="0" max="59" step="1" placeholder="z. B. 15">
+                </label>
+              </div>
             </div>
+            <label>Dauer (Minuten) *
+              <input type="number" id="dauer" required min="1" step="1" placeholder="z. B. 45">
+            </label>
+            <label>Maximale Tiefe (m) *
+              <input type="number" id="tiefe" required min="0" step="0.1" placeholder="z. B. 30">
+            </label>
+            <label>Durchschnittstiefe (m)
+              <input type="number" id="durchschnittstiefe" min="0" step="0.1" placeholder="optional">
+            </label>
+            <label>Wassertemperatur Oberfläche (°C)
+              <input type="number" id="temperatur_oberflaeche" step="0.1" placeholder="optional">
+            </label>
+            <label>Wassertemperatur Grund (°C)
+              <input type="number" id="temperatur_grund" step="0.1" placeholder="optional">
+            </label>
+            <label>Außentemperatur (°C)
+              <input type="number" id="aussentemperatur" step="0.1" placeholder="optional">
+            </label>
+            <label>Sicht Oberfläche (m)
+              <input type="number" id="sicht_oberflaeche" min="0" step="0.1" placeholder="optional">
+            </label>
+            <label>Sicht Grund (m)
+              <input type="number" id="sicht_grund" min="0" step="0.1" placeholder="optional">
+            </label>
+            <label>Flaschengröße (L)
+              <input type="number" id="flaschengroesse" min="0" step="0.5" placeholder="z. B. 12">
+            </label>
+            <label>Startdruck (bar)
+              <input type="number" id="startdruck" min="0" step="1" placeholder="z. B. 200">
+            </label>
+            <label>Enddruck (bar)
+              <input type="number" id="enddruck" min="0" step="1" placeholder="z. B. 50">
+            </label>
+            <label>Luftverbrauch (bar)
+              <input type="number" id="luftverbrauch" min="0" step="1" placeholder="auto, falls leer">
+            </label>
+            <label>Gasgemisch
+              <select id="gasart">
+                <option value="Air">Air</option>
+                <option value="Nitrox">Nitrox</option>
+              </select>
+            </label>
+            <label id="sauerstoff-field" style="display:none;">Sauerstoffgehalt (%)
+              <input type="number" id="sauerstoff" min="21" max="100" step="1" placeholder="z. B. 32">
+            </label>
+            <label>Bleigewicht (kg)
+              <input type="number" id="bleigewicht" min="0" step="0.1" placeholder="z. B. 8,5 (100-g-genau)">
+            </label>
+            <label>Buddy / Partner
+              <input type="text" id="buddy" list="buddy-list" placeholder="Name(n), Komma-getrennt">
+              <datalist id="buddy-list"></datalist>
+            </label>
+            <label>Bewertung (1–5)
+              <input type="number" id="bewertung" min="1" max="5" step="1" placeholder="optional">
+            </label>
           </div>
-          <label>Dauer (Minuten) *
-            <input type="number" id="dauer" required min="1" step="1" placeholder="z. B. 45">
+          <label class="full">Notizen
+            <textarea id="notizen" rows="2" placeholder="optional"></textarea>
           </label>
-          <label>Maximale Tiefe (m) *
-            <input type="number" id="tiefe" required min="0" step="0.1" placeholder="z. B. 30">
+          <div class="actions">
+            <button type="submit" class="primary" id="submit-btn">Tauchgang speichern</button>
+            <button type="reset" class="secondary">Zurücksetzen</button>
+            <button type="button" class="secondary" id="cancel-edit" style="display:none;">Bearbeiten abbrechen</button>
+          </div>
+        </form>
+      </div>
+    </details>
+
+    <details class="card drawer" id="data-section">
+      <summary><span class="drawer-title">Datenverwaltung</span></summary>
+      <div class="drawer-body">
+        <div class="actions wrap">
+          <button id="export-json" class="secondary">Export als JSON</button>
+          <button id="export-csv" class="secondary">Export als CSV</button>
+          <label class="file-btn secondary">Import JSON/CSV
+            <input type="file" id="import-file" accept=".json,.csv" hidden>
           </label>
-          <label>Durchschnittstiefe (m)
-            <input type="number" id="durchschnittstiefe" min="0" step="0.1" placeholder="optional">
-          </label>
-          <label>Wassertemperatur Oberfläche (°C)
-            <input type="number" id="temperatur_oberflaeche" step="0.1" placeholder="optional">
-          </label>
-          <label>Wassertemperatur Grund (°C)
-            <input type="number" id="temperatur_grund" step="0.1" placeholder="optional">
-          </label>
-          <label>Außentemperatur (°C)
-            <input type="number" id="aussentemperatur" step="0.1" placeholder="optional">
-          </label>
-          <label>Sicht Oberfläche (m)
-            <input type="number" id="sicht_oberflaeche" min="0" step="0.1" placeholder="optional">
-          </label>
-          <label>Sicht Grund (m)
-            <input type="number" id="sicht_grund" min="0" step="0.1" placeholder="optional">
-          </label>
-          <label>Flaschengröße (L)
-            <input type="number" id="flaschengroesse" min="0" step="0.5" placeholder="z. B. 12">
-          </label>
-          <label>Startdruck (bar)
-            <input type="number" id="startdruck" min="0" step="1" placeholder="z. B. 200">
-          </label>
-          <label>Enddruck (bar)
-            <input type="number" id="enddruck" min="0" step="1" placeholder="z. B. 50">
-          </label>
-          <label>Luftverbrauch (bar)
-            <input type="number" id="luftverbrauch" min="0" step="1" placeholder="auto, falls leer">
-          </label>
-          <label>Gasgemisch
-            <select id="gasart">
-              <option value="Air">Air</option>
-              <option value="Nitrox">Nitrox</option>
-            </select>
-          </label>
-          <label id="sauerstoff-field" style="display:none;">Sauerstoffgehalt (%)
-            <input type="number" id="sauerstoff" min="21" max="100" step="1" placeholder="z. B. 32">
-          </label>
-          <label>Bleigewicht (kg)
-            <input type="number" id="bleigewicht" min="0" step="0.1" placeholder="z. B. 8,5 (100-g-genau)">
-          </label>
-          <label>Buddy / Partner
-            <input type="text" id="buddy" list="buddy-list" placeholder="Name(n), Komma-getrennt">
-            <datalist id="buddy-list"></datalist>
-          </label>
-          <label>Bewertung (1–5)
-            <input type="number" id="bewertung" min="1" max="5" step="1" placeholder="optional">
-          </label>
+          <button id="clear-all" class="danger">Alle Daten löschen</button>
         </div>
-        <label class="full">Notizen
-          <textarea id="notizen" rows="2" placeholder="optional"></textarea>
-        </label>
-        <div class="actions">
-          <button type="submit" class="primary" id="submit-btn">Tauchgang speichern</button>
-          <button type="reset" class="secondary">Zurücksetzen</button>
-          <button type="button" class="secondary" id="cancel-edit" style="display:none;">Bearbeiten abbrechen</button>
+        <p class="hint">Daten werden lokal in deinem Browser gespeichert. Exportiere regelmäßig zur Sicherung.</p>
+      </div>
+    </details>
+
+    <details class="card drawer" id="summary-section">
+      <summary><span class="drawer-title">Übersicht</span></summary>
+      <div class="drawer-body">
+        <div id="summary" class="summary-grid"></div>
+      </div>
+    </details>
+
+    <details class="card drawer" id="charts-section">
+      <summary><span class="drawer-title">Grafische Statistiken</span></summary>
+      <div class="drawer-body">
+        <div id="no-data" class="hint">Noch keine Tauchgänge erfasst. Trage oben deinen ersten Tauchgang ein.</div>
+        <div class="charts-grid" id="charts-grid">
+          <details class="chart-card"><summary>Tauchgänge pro Gewässer (ab 2 Tauchgängen)</summary><canvas id="chart-gewaesser"></canvas></details>
+          <details class="chart-card"><summary>Top 5 Gewässer – Tauchgänge pro Jahr</summary><canvas id="chart-top5-jahr"></canvas></details>
+          <details class="chart-card"><summary>Tauchgänge pro Gewässertyp</summary><canvas id="chart-typ"></canvas></details>
+          <details class="chart-card"><summary>Tiefe: &lt; 10 m / 10–30 m / &gt; 30 m</summary><canvas id="chart-tiefenklasse"></canvas></details>
+          <details class="chart-card"><summary>Tauchgänge pro Monat</summary><canvas id="chart-monat"></canvas></details>
+          <details class="chart-card"><summary>Tauchgänge pro Jahr</summary><canvas id="chart-jahr"></canvas></details>
+          <details class="chart-card"><summary>Tiefe im Verlauf (max. &amp; Ø)</summary><canvas id="chart-tiefe-verlauf"></canvas></details>
+          <details class="chart-card"><summary>Dauer im Verlauf (Minuten)</summary><canvas id="chart-dauer-verlauf"></canvas></details>
+          <details class="chart-card"><summary>Tauchgänge nach Uhrzeit (nur mit Startzeit)</summary><canvas id="chart-uhrzeit"></canvas></details>
+          <details class="chart-card"><summary>Verteilung maximale Tiefe</summary><canvas id="chart-tiefe-verteilung"></canvas></details>
+          <details class="chart-card"><summary>Verteilung Dauer</summary><canvas id="chart-dauer-verteilung"></canvas></details>
+          <details class="chart-card"><summary>Kumulierte Tauchgänge &amp; Zeit</summary><canvas id="chart-kumuliert"></canvas></details>
+          <details class="chart-card"><summary>Ø Wassertemperatur pro Ort</summary><canvas id="chart-temp-ort"></canvas></details>
         </div>
-      </form>
-    </section>
-
-    <section class="card" id="data-section">
-      <h2>Datenverwaltung</h2>
-      <div class="actions wrap">
-        <button id="export-json" class="secondary">Export als JSON</button>
-        <button id="export-csv" class="secondary">Export als CSV</button>
-        <label class="file-btn secondary">Import JSON/CSV
-          <input type="file" id="import-file" accept=".json,.csv" hidden>
-        </label>
-        <button id="clear-all" class="danger">Alle Daten löschen</button>
       </div>
-      <p class="hint">Daten werden lokal in deinem Browser gespeichert. Exportiere regelmäßig zur Sicherung.</p>
-    </section>
+    </details>
 
-    <section class="card" id="summary-section">
-      <h2>Übersicht</h2>
-      <div id="summary" class="summary-grid"></div>
-    </section>
-
-    <section class="card" id="charts-section">
-      <h2>Grafische Statistiken</h2>
-      <div id="no-data" class="hint">Noch keine Tauchgänge erfasst. Trage oben deinen ersten Tauchgang ein.</div>
-      <div class="charts-grid" id="charts-grid">
-        <div class="chart-card"><h3>Tauchgänge pro Gewässer (ab 2 Tauchgängen)</h3><canvas id="chart-gewaesser"></canvas></div>
-        <div class="chart-card"><h3>Top 5 Gewässer – Tauchgänge pro Jahr</h3><canvas id="chart-top5-jahr"></canvas></div>
-        <div class="chart-card"><h3>Tauchgänge pro Gewässertyp</h3><canvas id="chart-typ"></canvas></div>
-        <div class="chart-card"><h3>Tiefe: &lt; 10 m / 10–30 m / &gt; 30 m</h3><canvas id="chart-tiefenklasse"></canvas></div>
-        <div class="chart-card"><h3>Tauchgänge pro Monat</h3><canvas id="chart-monat"></canvas></div>
-        <div class="chart-card"><h3>Tauchgänge pro Jahr</h3><canvas id="chart-jahr"></canvas></div>
-        <div class="chart-card"><h3>Tiefe im Verlauf (max. & Ø)</h3><canvas id="chart-tiefe-verlauf"></canvas></div>
-        <div class="chart-card"><h3>Dauer im Verlauf (Minuten)</h3><canvas id="chart-dauer-verlauf"></canvas></div>
-        <div class="chart-card"><h3>Tauchgänge nach Uhrzeit (nur mit Startzeit)</h3><canvas id="chart-uhrzeit"></canvas></div>
-        <div class="chart-card"><h3>Verteilung maximale Tiefe</h3><canvas id="chart-tiefe-verteilung"></canvas></div>
-        <div class="chart-card"><h3>Verteilung Dauer</h3><canvas id="chart-dauer-verteilung"></canvas></div>
-        <div class="chart-card"><h3>Kumulierte Tauchgänge & Zeit</h3><canvas id="chart-kumuliert"></canvas></div>
-        <div class="chart-card"><h3>Ø Wassertemperatur pro Ort</h3><canvas id="chart-temp-ort"></canvas></div>
+    <details class="card drawer" id="table-section">
+      <summary><span class="drawer-title">Alle Tauchgänge</span></summary>
+      <div class="drawer-body">
+        <div class="table-wrap">
+          <table id="dives-table">
+            <thead>
+              <tr>
+                <th>Datum</th><th>Uhrzeit</th><th>Gewässer / Ort</th><th>Typ</th><th>Dauer (min)</th>
+                <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Flasche (L)</th><th>Gas</th><th>Start (bar)</th><th>Ende (bar)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th><th>Wassertemp. OF (°C)</th><th>Wassertemp. Grund (°C)</th><th>Außentemp (°C)</th><th>Sicht OF (m)</th><th>Sicht Grund (m)</th><th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
-    </section>
+    </details>
 
-    <section class="card" id="table-section">
-      <h2>Alle Tauchgänge</h2>
-      <div class="table-wrap">
-        <table id="dives-table">
-          <thead>
-            <tr>
-              <th>Datum</th><th>Uhrzeit</th><th>Gewässer / Ort</th><th>Typ</th><th>Dauer (min)</th>
-              <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Flasche (L)</th><th>Gas</th><th>Start (bar)</th><th>Ende (bar)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th><th>Wassertemp. OF (°C)</th><th>Wassertemp. Grund (°C)</th><th>Außentemp (°C)</th><th>Sicht OF (m)</th><th>Sicht Grund (m)</th><th>Aktionen</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <details class="card drawer" id="deep-section">
+      <summary><span class="drawer-title">Tauchgänge tiefer als 30 m</span></summary>
+      <div class="drawer-body">
+        <div id="deep-summary" class="summary-grid"></div>
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table id="deep-table">
+            <thead>
+              <tr>
+                <th>Datum</th><th>Uhrzeit</th><th>Gewässer / Ort</th><th>Typ</th><th>Dauer (min)</th>
+                <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
-    </section>
-
-    <section class="card" id="deep-section">
-      <h2>Tauchgänge tiefer als 30 m</h2>
-      <div id="deep-summary" class="summary-grid"></div>
-      <div class="table-wrap" style="margin-top:1rem;">
-        <table id="deep-table">
-          <thead>
-            <tr>
-              <th>Datum</th><th>Uhrzeit</th><th>Gewässer / Ort</th><th>Typ</th><th>Dauer (min)</th>
-              <th>Max. Tiefe (m)</th><th>Ø Tiefe (m)</th><th>Verbrauch (bar)</th><th>Blei (kg)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+    </details>
   </main>
 
   <footer>Tauchlog – Daten bleiben lokal in deinem Browser.</footer>
@@ -2458,6 +2508,7 @@ function startEdit(id) {
   document.getElementById('form-title').textContent = 'Tauchgang bearbeiten';
   document.getElementById('submit-btn').textContent = 'Änderungen speichern';
   document.getElementById('cancel-edit').style.display = '';
+  document.getElementById('entry-section').open = true;
   document.getElementById('entry-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -2948,6 +2999,15 @@ document.getElementById('clear-all').addEventListener('click', () => {
   try { localStorage.setItem(SEED_FLAG, '1'); } catch {}
   render();
 });
+
+// Aufklappbare Reiter ("Schubladen") inklusive verschachtelter Grafiken
+const allDrawers = [...document.querySelectorAll('details')];
+document.getElementById('open-all')?.addEventListener('click', () => allDrawers.forEach(d => { d.open = true; }));
+document.getElementById('close-all')?.addEventListener('click', () => allDrawers.forEach(d => { d.open = false; }));
+allDrawers.forEach(d => d.addEventListener('toggle', () => {
+  if (!d.open) return;
+  d.querySelectorAll('canvas').forEach(c => { try { Chart.getChart(c)?.resize(); } catch {} });
+}));
 
 render();
 
